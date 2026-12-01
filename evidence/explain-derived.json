@@ -1,0 +1,205 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "31.47"
+    },
+    "ordering_operation": {
+      "using_temporary_table": true,
+      "using_filesort": true,
+      "cost_info": {
+        "sort_cost": "20.70"
+      },
+      "nested_loop": [
+        {
+          "table": {
+            "table_name": "c",
+            "access_type": "ALL",
+            "possible_keys": [
+              "PRIMARY"
+            ],
+            "rows_examined_per_scan": 5,
+            "rows_produced_per_join": 5,
+            "filtered": "100.00",
+            "cost_info": {
+              "read_cost": "0.25",
+              "eval_cost": "0.50",
+              "prefix_cost": "0.75",
+              "data_read_per_join": "1K"
+            },
+            "used_columns": [
+              "customer_id",
+              "customer_name"
+            ]
+          }
+        },
+        {
+          "table": {
+            "table_name": "o",
+            "access_type": "ref",
+            "possible_keys": [
+              "customer_id"
+            ],
+            "key": "customer_id",
+            "used_key_parts": [
+              "customer_id"
+            ],
+            "key_length": "4",
+            "ref": [
+              "fiddle.c.customer_id"
+            ],
+            "rows_examined_per_scan": 1,
+            "rows_produced_per_join": 4,
+            "filtered": "90.00",
+            "cost_info": {
+              "read_cost": "1.25",
+              "eval_cost": "0.45",
+              "prefix_cost": "2.50",
+              "data_read_per_join": "431"
+            },
+            "used_columns": [
+              "order_id",
+              "customer_id",
+              "status"
+            ],
+            "attached_condition": "(`fiddle`.`o`.`status` <> 'cancelled')"
+          }
+        },
+        {
+          "table": {
+            "table_name": "it",
+            "access_type": "ref",
+            "possible_keys": [
+              "<auto_key0>"
+            ],
+            "key": "<auto_key0>",
+            "used_key_parts": [
+              "order_id"
+            ],
+            "key_length": "4",
+            "ref": [
+              "fiddle.o.order_id"
+            ],
+            "rows_examined_per_scan": 2,
+            "rows_produced_per_join": 10,
+            "filtered": "100.00",
+            "cost_info": {
+              "read_cost": "2.59",
+              "eval_cost": "1.03",
+              "prefix_cost": "6.12",
+              "data_read_per_join": "331"
+            },
+            "used_columns": [
+              "order_id",
+              "order_value"
+            ],
+            "materialized_from_subquery": {
+              "using_temporary_table": true,
+              "dependent": false,
+              "cacheable": true,
+              "query_block": {
+                "select_id": 2,
+                "cost_info": {
+                  "query_cost": "2.55"
+                },
+                "grouping_operation": {
+                  "using_filesort": false,
+                  "table": {
+                    "table_name": "order_items",
+                    "access_type": "index",
+                    "possible_keys": [
+                      "order_id"
+                    ],
+                    "key": "order_id",
+                    "used_key_parts": [
+                      "order_id"
+                    ],
+                    "key_length": "4",
+                    "rows_examined_per_scan": 23,
+                    "rows_produced_per_join": 23,
+                    "filtered": "100.00",
+                    "cost_info": {
+                      "read_cost": "0.25",
+                      "eval_cost": "2.30",
+                      "prefix_cost": "2.55",
+                      "data_read_per_join": "9K"
+                    },
+                    "used_columns": [
+                      "item_id",
+                      "order_id",
+                      "quantity",
+                      "unit_price"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "table": {
+            "table_name": "pt",
+            "access_type": "ALL",
+            "rows_examined_per_scan": 2,
+            "rows_produced_per_join": 20,
+            "filtered": "100.00",
+            "using_join_buffer": "hash join",
+            "cost_info": {
+              "read_cost": "2.58",
+              "eval_cost": "2.07",
+              "prefix_cost": "10.77",
+              "data_read_per_join": "662"
+            },
+            "used_columns": [
+              "order_id",
+              "collected_payments"
+            ],
+            "attached_condition": "<if>(is_not_null_compl(pt), (`pt`.`order_id` = `fiddle`.`o`.`order_id`), true)",
+            "materialized_from_subquery": {
+              "using_temporary_table": true,
+              "dependent": false,
+              "cacheable": true,
+              "query_block": {
+                "select_id": 3,
+                "cost_info": {
+                  "query_cost": "1.85"
+                },
+                "grouping_operation": {
+                  "using_filesort": false,
+                  "table": {
+                    "table_name": "payments",
+                    "access_type": "index",
+                    "possible_keys": [
+                      "order_id"
+                    ],
+                    "key": "order_id",
+                    "used_key_parts": [
+                      "order_id"
+                    ],
+                    "key_length": "4",
+                    "rows_examined_per_scan": 16,
+                    "rows_produced_per_join": 1,
+                    "filtered": "10.00",
+                    "cost_info": {
+                      "read_cost": "1.69",
+                      "eval_cost": "0.16",
+                      "prefix_cost": "1.85",
+                      "data_read_per_join": "153"
+                    },
+                    "used_columns": [
+                      "payment_id",
+                      "order_id",
+                      "amount",
+                      "status"
+                    ],
+                    "attached_condition": "(`fiddle`.`payments`.`status` = 'successful')"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
